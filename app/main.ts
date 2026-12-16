@@ -16,8 +16,8 @@ if (!fs.existsSync(userFolder)) {
   console.log('Dossier utilisateur créé:', userFolder);
 }
 
-// Création des sous-dossiers PUBS et MATCH
-const subFolders = ['PUBS', 'MATCH'];
+// Création des sous-dossiers PUBS, MATCH et AFFICHES (affiches des prochains évènements, pour l'écran de veille)
+const subFolders = ['PUBS', 'MATCH', 'AFFICHES'];
 subFolders.forEach(sub => {
   const subPath = path.join(userFolder, sub);
   if (!fs.existsSync(subPath)) {
@@ -32,10 +32,12 @@ ipcMain.handle('get-user-folder', () => userFolder);
 // Sous-dossiers
 const pubsFolder = path.join(userFolder, 'PUBS');
 const matchFolder = path.join(userFolder, 'MATCH');
+const affichesFolder = path.join(userFolder, 'AFFICHES');
 
 // Retourner les chemins
 ipcMain.handle('get-pubs-folder', () => pubsFolder);
 ipcMain.handle('get-match-folder', () => matchFolder);
+ipcMain.handle('get-affiches-folder', () => affichesFolder);
 
 // Lister le contenu
 ipcMain.handle('list-user-files', () => {
@@ -46,6 +48,9 @@ ipcMain.handle('list-pubs-files', () => {
 });
 ipcMain.handle('list-match-files', () => {
   return fs.readdirSync(matchFolder);
+});
+ipcMain.handle('list-affiches-files', () => {
+  return fs.readdirSync(affichesFolder);
 });
 
 // Mettre en plein écran une fenêtre spécifique

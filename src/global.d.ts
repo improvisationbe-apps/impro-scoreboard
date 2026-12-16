@@ -10,6 +10,8 @@ declare global {
       listPubsFiles: () => Promise<string[]>;
       getMatchFolder: () => Promise<string>;
       listMatchFiles: () => Promise<string[]>;
+      getAffichesFolder: () => Promise<string>;
+      listAffichesFiles: () => Promise<string[]>;
 
       // --- Window ---
       setFullscreen: (windowName: 'control' | 'projection', fullscreen: boolean) => Promise<void>;

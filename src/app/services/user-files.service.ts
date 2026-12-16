@@ -34,6 +34,15 @@ export class UserFilesService {
     return from(window.electronAPI.listMatchFiles());
   }
 
+  // AFFICHES (affiches des prochains évènements, montrées par l'écran de veille)
+  getAffichesFolder(): Observable<string> {
+    return from(window.electronAPI.getAffichesFolder());
+  }
+
+  listAffichesFiles(): Observable<string[]> {
+    return from(window.electronAPI.listAffichesFiles());
+  }
+
   // Filtrage des fichiers média
   getMediaFiles(): Observable<string[]> {
     const extensions = ['.mp4', '.jpg', '.jpeg', '.png', '.gif', '.webp', '.pdf'];

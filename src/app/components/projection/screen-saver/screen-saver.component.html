@@ -1,32 +1,51 @@
 <div [ngStyle]="screenStyle()">
 <div [ngStyle]="containerStyle()"
-  class="screen-saver bg-black text-white vh-100 d-flex flex-column justify-content-center align-items-center overflow-hidden"
+  class="screen-saver bg-black text-white vh-100 overflow-hidden"
   [class.pushed-on-top]="projectionMode() === ProjectionMode.PUSHED_ON_TOP">
 
   <!-- Décors de coin en fond : équipe A à gauche, équipe B à droite, comme sur le scoreboard -->
   <app-team-layout class="layout layout-left" [team]="gameData.value().teamA" side="left"/>
   <app-team-layout class="layout layout-right" [team]="gameData.value().teamB" side="right"/>
 
-  <img [src]="logoSrc()" alt="Improvisation.be" class="screen-saver-logo"/>
+  <!-- Diaporama en fondu enchaîné : la nouvelle diapositive apparaît par-dessus l'ancienne (.leaving),
+       qui s'efface -->
+  @for (item of visible(); track item.key) {
+    @let slide = item.slide;
+    @switch (slide.kind) {
+      @case ('social') {
+        @let network = slide.kind === 'social' ? slide.network : 'facebook';
+        <div class="slide slide-social" [class.leaving]="item.leaving" [attr.data-network]="network">
+          <img [src]="logoSrc()" alt="Improvisation.be" class="screen-saver-logo"/>
 
-  <span class="fs-3 text-secondary screen-saver-subtitle">Suivez-nous sur les réseaux sociaux !</span>
+          <div class="qr">
+            <img [src]="'assets/qrcodes/' + network + '.png'" [alt]="network" class="w-100 h-100 object-fit-contain"/>
+          </div>
 
-  <div class="qr-row d-flex">
-    <div class="qr-block">
-      <div class="qr">
-        <img src="assets/qrcodes/facebook.png" alt="Facebook" class="w-100 h-100 object-fit-contain"/>
-      </div>
-      <span class="qr-label">Facebook</span>
-    </div>
-    <div class="qr-block">
-      <div class="qr">
-        <img src="assets/qrcodes/instagram.png" alt="Instagram" class="w-100 h-100 object-fit-contain"/>
-      </div>
-      <span class="qr-label">Instagram</span>
-    </div>
-  </div>
+          <span class="screen-saver-subtitle">Suivez-nous sur</span>
+          <span class="network-name">{{ network === 'facebook' ? 'Facebook' : 'Instagram' }}</span>
+        </div>
+      }
+      @case ('website') {
+        <div class="slide slide-website" [class.leaving]="item.leaving">
+          <img [src]="logoSrc()" alt="Improvisation.be" class="screen-saver-logo"/>
 
-  <span class="screen-saver-website">www.improvisation.be</span>
+          <span class="website-lead">Toutes les informations et les prochains matchs sur</span>
+          <span class="website-url">www.improvisation.be</span>
+        </div>
+      }
+      @case ('poster') {
+        @let src = slide.kind === 'poster' ? slide.src : '';
+        <!-- Affiche d'un prochain évènement, sous le logo, sur le fond habituel (décors des équipes) ;
+             elle remplit tout l'espace restant, même si l'image est plus petite -->
+        <div class="slide slide-poster" [class.leaving]="item.leaving">
+          <img [src]="logoSrc()" alt="Improvisation.be" class="screen-saver-logo poster-logo"/>
+          <div class="poster-frame">
+            <img [src]="src" alt="Prochain évènement" class="poster"/>
+          </div>
+        </div>
+      }
+    }
+  }
 
 </div>
 </div>
