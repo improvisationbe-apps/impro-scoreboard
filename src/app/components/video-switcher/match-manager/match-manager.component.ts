@@ -48,6 +48,10 @@ import {
   styleUrl: './match-manager.component.scss'
 })
 export class MatchManagerComponent {
+  /** Écrans masqués pour l'instant dans la régie : repasser à true pour les réafficher. */
+  readonly showPubs = false;
+  readonly showStarPlayers = false;
+
   readonly DisplayedScreen = DisplayedScreen;
   protected readonly TeamNumber = TeamNumber;
 

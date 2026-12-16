@@ -1,9 +1,12 @@
 <div class="p-3">
   <div class="d-flex gap-2">
+    <!-- PUBS et JOUTEURS INDIVIDUELS masqués pour l'instant (showPubs / showStarPlayers) -->
+    @if (showPubs) {
     <button class="btn btn-outline-primary btn-lg flex-fill"
             [class.active]="displayedScreen.value() === DisplayedScreen.PUBS"
             (click)="displayScreen(DisplayedScreen.PUBS)">PUBS
     </button>
+    }
     <button class="btn btn-outline-primary btn-lg flex-fill"
             [class.active]="displayedScreen.value() === DisplayedScreen.SCREEN_SAVER"
             (click)="displayScreen(DisplayedScreen.SCREEN_SAVER)">ECRAN DE VEILLE
@@ -18,6 +21,11 @@
             [class.active]="displayedScreen.value() === DisplayedScreen.TEAM_B"
             (click)="displayScreen(DisplayedScreen.TEAM_B)">{{ teamLabel(gameData.value().teamB) | uppercase }}
     </button>
+    <button *ngIf="gameData.value().teamA.name && gameData.value().teamB.name"
+            class="btn btn-outline-primary btn-lg flex-fill"
+            [class.active]="displayedScreen.value() === DisplayedScreen.BOTH_TEAMS"
+            (click)="displayScreen(DisplayedScreen.BOTH_TEAMS)">LES DEUX ÉQUIPES
+    </button>
     <button class="btn btn-outline-primary btn-lg flex-fill"
             [class.active]="displayedScreen.value() === DisplayedScreen.ANTHEM"
             (click)="displayScreen(DisplayedScreen.ANTHEM)">HYMNE
@@ -30,11 +38,12 @@
             [class.active]="displayedScreen.value() === DisplayedScreen.MEDIA"
             (click)="displayScreen(DisplayedScreen.MEDIA)">MÉDIA
     </button>
-    <button *ngIf="gameData.value().teamA.name"
-            class="btn btn-outline-primary btn-lg flex-fill"
+    @if (showStarPlayers && gameData.value().teamA.name) {
+    <button class="btn btn-outline-primary btn-lg flex-fill"
             [class.active]="displayedScreen.value() === DisplayedScreen.STAR_PLAYER"
             (click)="displayScreen(DisplayedScreen.STAR_PLAYER)">JOUTEURS INDIVIDUELS
     </button>
+    }
     <button *ngIf="gameData.value().teamA.name && gameData.value().teamB.name"
             class="btn btn-outline-primary btn-lg flex-fill"
             [class.active]="displayedScreen.value() === DisplayedScreen.VOTE"
