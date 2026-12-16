@@ -131,6 +131,10 @@
     "x" : 48,
     "y" : 35
   },
+  "assets/joueurs/filou-lions-happy" : {
+    "x" : 57,
+    "y" : 36
+  },
   "assets/joueurs/gab-de-pat-requins" : {
     "x" : 51,
     "y" : 40
@@ -162,6 +166,14 @@
   "assets/joueurs/mailis-requins" : {
     "x" : 54,
     "y" : 37
+  },
+  "assets/joueurs/mailis-requins-happy" : {
+    "x" : 49,
+    "y" : 34
+  },
+  "assets/joueurs/mailis-tshirt-happy" : {
+    "x" : 54,
+    "y" : 35
   },
   "assets/joueurs/michael-aigles" : {
     "x" : 52,
@@ -198,6 +210,10 @@
   "assets/joueurs/pec-aigles-happy" : {
     "x" : 53,
     "y" : 37
+  },
+  "assets/joueurs/philippe-verbeke-requins" : {
+    "x" : 53,
+    "y" : 34
   },
   "assets/joueurs/philippe-verbeke-requins-happy" : {
     "x" : 41,
