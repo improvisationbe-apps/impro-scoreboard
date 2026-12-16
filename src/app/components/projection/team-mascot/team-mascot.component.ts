@@ -4,6 +4,13 @@ import {ImproDataService} from "@services/impro-data.service";
 import {Team} from "@models/team";
 import {TeamMetadata} from "@models/team-metadata";
 import {TeamNumber} from "@enums/team-number.enum";
+import {LionPuppetComponent} from "./lion-puppet.component";
+import {SharkPuppetComponent} from "./shark-puppet.component";
+import {PythonPuppetComponent} from "./python-puppet.component";
+import {EaglePuppetComponent} from "./eagle-puppet.component";
+
+/** Équipes dont la mascotte est une marionnette animée. */
+const PUPPETS = ['lions', 'requins', 'pythons', 'aigles'];
 
 /**
  * Mascotte d'une équipe, cadrée comme sur l'écran de match : l'image remplit l'hôte (object-fit: cover)
@@ -12,8 +19,25 @@ import {TeamNumber} from "@enums/team-number.enum";
  */
 @Component({
   selector: 'app-team-mascot',
+  imports: [LionPuppetComponent, SharkPuppetComponent, PythonPuppetComponent, EaglePuppetComponent],
   template: `
-    @if (src()) {
+    <!-- Mascottes animées (découpées en pièces) : même classe de cadrage que l'image, donc même zoom et même
+         sens quel que soit le format du cadre (le SVG reproduit object-fit / object-position) -->
+    @switch (puppet()) {
+      @case ('lions') {
+        <app-lion-puppet [src]="src()!" [celebrate]="celebrate()" [class]="photoClass()"/>
+      }
+      @case ('requins') {
+        <app-shark-puppet [src]="src()!" [celebrate]="celebrate()" [class]="photoClass()"/>
+      }
+      @case ('pythons') {
+        <app-python-puppet [src]="src()!" [celebrate]="celebrate()" [class]="photoClass()"/>
+      }
+      @case ('aigles') {
+        <app-eagle-puppet [src]="src()!" [celebrate]="celebrate()" [class]="photoClass()"/>
+      }
+    }
+    @if (!puppet() && src()) {
       <img [src]="src()" [class]="photoClass()" alt="Mascotte équipe" draggable="false"/>
     }
   `,
@@ -21,6 +45,15 @@ import {TeamNumber} from "@enums/team-number.enum";
     :host {
       display: block;
       overflow: hidden;
+    }
+
+    app-lion-puppet,
+    app-shark-puppet,
+    app-python-puppet,
+    app-eagle-puppet {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     img {
@@ -78,6 +111,8 @@ import {TeamNumber} from "@enums/team-number.enum";
 export class TeamMascotComponent {
   team: InputSignal<Team> = input.required();
   side: InputSignal<TeamNumber> = input<TeamNumber>(TeamNumber.TEAM_A);
+  /** Joue une fois la célébration de la mascotte (les équipes animales ont chacune la leur). */
+  celebrate: InputSignal<boolean> = input(false);
 
   private _improDataService = inject(ImproDataService);
 
@@ -87,6 +122,12 @@ export class TeamMascotComponent {
 
   /** Image propre au match si elle existe, sinon celle de l'équipe. */
   src: Signal<string | undefined> = computed(() => this.team().img || this.teamMetadata()?.img);
+
+  /** Mascotte animée en marionnette, si l'équipe en a une et qu'aucune image propre au match ne la remplace. */
+  puppet: Signal<string | undefined> = computed(() => {
+    const code = this.teamMetadata()?.code;
+    return PUPPETS.includes(code) && !this.team().img ? code : undefined;
+  });
 
   photoClass: Signal<string> = computed(() => {
     const code = this.teamMetadata()?.code;

@@ -143,29 +143,9 @@
     "img": "assets/joueurs/wilhem"
   },
   {
-    "prenom": "Michael"
-  },
-  {
     "prenom": "Romain",
     "nom": "KH",
     "img": "assets/joueurs/romain-kh"
-  },
-  {
-    "prenom": "Charlie",
-    "img": "assets/joueurs/charlie"
-  },
-  {
-    "prenom": "Dereck",
-    "img": "assets/joueurs/dereck"
-  },
-  {
-    "prenom": "Hugues",
-    "img": "assets/joueurs/hugues"
-  },
-  {
-    "prenom": "Marie-Eve",
-    "img": "assets/joueurs/marie-eve",
-    "femme": true
   },
   {
     "prenom": "Zoé",
@@ -175,5 +155,13 @@
   {
     "prenom": "Alexis",
     "img": "assets/joueurs/alexis"
+  },
+  {
+    "prenom": "Michael",
+    "img": "assets/joueurs/michael"
+  },
+  {
+    "prenom": "Thomas",
+    "img": "assets/joueurs/thomas"
   }
 ]

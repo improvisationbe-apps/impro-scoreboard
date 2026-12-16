@@ -1,4 +1,7 @@
 <div class="team"
+  [attr.data-fx]="fxTheme()"
+  [style.--team-color]="teamMetadata()?.color"
+  [style.--hit]="hitDelay()"
   [ngClass]="{
     'team-a': teamNumber() === Team.TEAM_A,
     'team-b': teamNumber() === Team.TEAM_B
@@ -30,6 +33,12 @@
 
 <ng-template #teamImg>
   <div class="team-img-wrapper">
-    <app-team-mascot [team]="team()" [side]="teamNumber()"/>
+    <!-- Recréé à chaque point marqué (clé celebrationKey) pour rejouer la célébration de la mascotte,
+         animée par elle-même (team-mascot/*-puppet) ; les équipes sans marionnette font un bond -->
+    @for (k of [celebrationKey()]; track k) {
+      <div class="mascot-stage" [class.celebrate]="k > 0" [attr.data-fx]="fxTheme()">
+        <app-team-mascot class="mascot" [team]="team()" [side]="teamNumber()" [celebrate]="k > 0"/>
+      </div>
+    }
   </div>
 </ng-template>

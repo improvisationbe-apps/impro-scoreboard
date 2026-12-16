@@ -63,6 +63,65 @@
   object-fit: contain;
 }
 
+.scoreboard-logo-stack {
+  width: 100%;
+}
+
+/* ================================================================
+   Une équipe passe en tête : sa couleur balaie le logo depuis son côté
+   (gauche = équipe A, droite = B) et le logo pulse au passage. Le
+   retour au blanc (égalité) n'est pas animé. --logo-delay cale le départ sur le moment
+   fort de la célébration de la mascotte (rugissement, claquement…).
+   ================================================================ */
+.logo-change {
+  display: grid;
+  animation: logoPop 0.9s ease-out calc(var(--logo-delay, 0s) + 0.15s) both;
+
+  /* ancien et nouveau logo empilés exactement au même endroit */
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.logo-reveal {
+  animation: logoWipeLeft 0.9s cubic-bezier(0.65, 0, 0.35, 1) var(--logo-delay, 0s) both;
+}
+
+.logo-change[data-from="right"] .logo-reveal {
+  animation-name: logoWipeRight;
+}
+
+
+
+@keyframes logoWipeLeft {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes logoWipeRight {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+
+
+@keyframes logoPop {
+  0%, 100% {
+    transform: none;
+  }
+  45% {
+    transform: scale(1.08);
+  }
+}
+
 .total-timer {
   text-align: center;
   font-size: clamp(1rem, 1.5vw, 1.5rem);
