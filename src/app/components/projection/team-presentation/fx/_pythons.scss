@@ -1,0 +1,158 @@
+/* ================================================================
+   Pythons : la carte arrive en ondulant comme un serpent. Dans le noir
+   écailleux, un œil de serpent s'ouvre, cligne, sa pupille fendue se
+   dilate… et on plonge dedans pour découvrir le joueur.
+   L'œil est un « trou » : son ombre géante (box-shadow) masque tout
+   autour, et il grandit jusqu'à engloutir la carte.
+   ================================================================ */
+$dive: 0.95s;
+
+.player-bar.reveal[data-fx="pythons"] {
+  --reveal-at: 1.15s;
+  animation: pythonSlither 1s ease-out var(--d) both;
+  --glow-at: calc(var(--d) + #{$dive} + 0.2s);
+
+  .player-photo,
+  .player-mascot {
+    animation: pythonPhoto 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--d) + #{$dive}) both;
+  }
+
+  .python-eye {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    z-index: 3;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 200vmax #050f05, inset 0 0 18px 6px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    animation: pythonEye 1.6s cubic-bezier(0.6, 0, 0.4, 1) var(--d) both;
+  }
+
+  .python-iris {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: repeating-conic-gradient(from 0deg, rgba(0, 0, 0, 0.18) 0deg 2deg, transparent 2deg 7deg),
+    radial-gradient(ellipse at center, #f2ff7a 0%, #b4e82e 30%, var(--team-color, #15ab15) 65%, #0a3d0a 100%);
+    box-shadow: 0 0 30px 6px var(--team-color, #15ab15);
+    animation: pythonIris 1.6s ease-in var(--d) both;
+  }
+
+  .python-pupil {
+    position: absolute;
+    left: 50%;
+    top: 4%;
+    height: 92%;
+    border-radius: 50%;
+    background: #000;
+    transform: translateX(-50%);
+    animation: pythonPupil 1.6s ease-in-out var(--d) both;
+  }
+
+  /* écailles par-dessus le noir, qui s'effacent quand on plonge dans l'œil */
+  .python-scales {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 100%, transparent 52%, rgba(120, 255, 120, 0.16) 56%, transparent 66%) 0 0 / 26px 16px,
+    radial-gradient(circle at 50% 100%, transparent 52%, rgba(120, 255, 120, 0.16) 56%, transparent 66%) 13px 8px / 26px 16px;
+    animation: pythonScales 1.4s ease-in var(--d) both;
+  }
+}
+
+@keyframes pythonSlither {
+  0% {
+    opacity: 0;
+    transform: translateY(40%) translateX(0) skewX(0);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(20%) translateX(-9%) skewX(7deg);
+  }
+  40% {
+    transform: translateY(8%) translateX(7%) skewX(-6deg);
+  }
+  60% {
+    transform: translateY(2%) translateX(-4%) skewX(3deg);
+  }
+  80% {
+    transform: translateX(2%) skewX(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* taille de l'œil : s'ouvre, cligne, fixe, puis engloutit la carte */
+@keyframes pythonEye {
+  0% {
+    width: 80%;
+    height: 0;
+  }
+  22% {
+    width: 80%;
+    height: 32%;
+  }
+  32% {
+    width: 80%;
+    height: 3%;
+  }
+  42% {
+    width: 80%;
+    height: 32%;
+  }
+  60% {
+    width: 80%;
+    height: 32%;
+  }
+  100% {
+    width: 420%;
+    height: 420%;
+  }
+}
+
+@keyframes pythonIris {
+  0%, 60% {
+    opacity: 1;
+  }
+  85%, 100% {
+    opacity: 0;
+  }
+}
+
+/* pupille fendue qui se dilate avant la plongée */
+@keyframes pythonPupil {
+  0%, 45% {
+    width: 7%;
+  }
+  60% {
+    width: 34%;
+  }
+  100% {
+    width: 60%;
+  }
+}
+
+@keyframes pythonScales {
+  0%, 55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pythonPhoto {
+  0% {
+    transform: scale(1.5);
+    filter: blur(5px) brightness(0.5) hue-rotate(40deg);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}

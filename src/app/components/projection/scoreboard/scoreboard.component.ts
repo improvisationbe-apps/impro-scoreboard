@@ -11,7 +11,8 @@ import {ProjectionMode} from "@enums/projection-mode.enum";
 import {ImproDataService} from "@services/impro-data.service";
 import {TeamLayoutComponent} from "@components/projection/team-layout/team-layout.component";
 import {TeamMetadata} from "@models/team-metadata";
-import {mascotHitSeconds} from "@constants/mascot.constants";
+import {mascotHitSeconds, mascotLogoBites} from "@constants/mascot.constants";
+import {SHOW_IMPRO_TIMER} from "@constants/timer.constants";
 import {find} from "lodash-es";
 
 /** Changement de couleur du logo en cours (voir logoChange). */
@@ -24,6 +25,8 @@ interface LogoChange {
   /** Départ du balayage (CSS) : au moment fort de la célébration de la mascotte qui passe en tête
    *  (rugissement, claquement…). */
   delay: string;
+  /** Prise de couleur en trois morceaux, un à chaque claquement de mâchoire (requin). */
+  bites: boolean;
 }
 
 /** Durée du balayage du logo, hors délai de départ (doit couvrir l'animation de scoreboard.component.scss). */
@@ -46,6 +49,7 @@ const LOGO_CHANGE_MS = 1200;
 export class ScoreboardComponent {
   readonly Team = TeamNumber;
   readonly ProjectionMode = ProjectionMode;
+  readonly showImproTimer = SHOW_IMPRO_TIMER;
 
 
   screenStyle = this._improDataService.screenStyle;
@@ -105,6 +109,7 @@ export class ScoreboardComponent {
       previous,
       from: leader === TeamNumber.TEAM_A ? 'left' : 'right',
       delay: `${delaySeconds}s`,
+      bites: mascotLogoBites(code),
     });
     this._logoChangeTimer = setTimeout(() => this.logoChange.set(null), delaySeconds * 1000 + LOGO_CHANGE_MS);
   }

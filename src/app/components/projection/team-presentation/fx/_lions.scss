@@ -1,0 +1,307 @@
+/* ================================================================
+   Lions : sur une carte noire, la patte du lion surgit dans le coin,
+   sort ses griffes, prend son élan et lacère la carte d'un seul coup
+   (les griffures suivent ses griffes). Les lambeaux s'arrachent et le
+   lion (la photo) apparaît en zoom pendant que la carte tremble.
+   Transform + opacity uniquement, pour rester fluide.
+   ================================================================ */
+$paw: 0.8s;      // durée du passage de la patte (entrée, élan, coup)
+$slash: 0.5s;    // la patte attaque la carte
+$tear: 0.72s;    // les lambeaux s'arrachent
+
+.player-bar.reveal[data-fx="lions"] {
+  --reveal-at: 0.92s;
+  /* à-coup du coup de patte : listé en dernier et sans fill pour ne pas être écrasé */
+  animation: fadeIn 0.3s ease-out var(--d) both,
+  cardShake 0.55s linear calc(var(--d) + #{$tear}) both,
+  lionClawJolt 0.35s linear calc(var(--d) + #{$slash} + 0.06s);
+  --glow-at: calc(var(--d) + #{$tear});
+
+  .player-photo,
+  .player-mascot {
+    will-change: transform, opacity;
+    animation: lionZoom 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--d) + #{$tear} - 0.05s) both;
+  }
+
+  .lion-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* 4 lambeaux, découpés le long des 3 griffures, qui s'arrachent */
+  .lion-shred {
+    position: absolute;
+    will-change: transform, opacity;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, #2a0606 0%, #000 70%);
+    animation: lionShred 0.7s cubic-bezier(0.5, 0, 0.8, 0.4) calc(var(--d) + #{$tear}) both;
+
+    &.s1 {
+      clip-path: polygon(-30% 0, 35% 0, -25% 100%, -30% 100%);
+      --tx: -45%;
+      --ty: 25%;
+      --r: -14deg;
+    }
+
+    &.s2 {
+      clip-path: polygon(35% 0, 65% 0, 5% 100%, -25% 100%);
+      --tx: -20%;
+      --ty: 70%;
+      --r: 9deg;
+    }
+
+    &.s3 {
+      clip-path: polygon(65% 0, 95% 0, 35% 100%, 5% 100%);
+      --tx: 20%;
+      --ty: 70%;
+      --r: -9deg;
+    }
+
+    &.s4 {
+      clip-path: polygon(95% 0, 130% 0, 130% 100%, 35% 100%);
+      --tx: 45%;
+      --ty: 25%;
+      --r: 14deg;
+    }
+  }
+
+  .lion-claws {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    overflow: visible;
+
+    /* traits du masque : tracés d'un coup sec, l'un après l'autre */
+    .claw-reveal {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 16;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      animation: lionClawReveal 0.15s cubic-bezier(0.7, 0, 0.9, 0.5) calc(var(--d) + #{$slash}) both;
+
+      /* la patte est penchée : la griffe de droite touche un rien avant les autres */
+      &:nth-child(1) {
+        animation-delay: calc(var(--d) + #{$slash} + 0.03s);
+      }
+
+      &:nth-child(2) {
+        animation-delay: calc(var(--d) + #{$slash} + 0.015s);
+      }
+    }
+
+    /* les plaies s'effacent pendant que les lambeaux s'arrachent */
+    .claw-marks {
+      animation: fadeOut 0.4s ease-in calc(var(--d) + #{$tear} + 0.1s) both;
+    }
+
+    .claw-glow {
+      fill: var(--team-color, #ff3333);
+      animation: lionClawGlow 0.6s ease-out calc(var(--d) + #{$slash}) both;
+    }
+
+    /* cœur chauffé à blanc, qui jaunit à l'impact puis reste clair */
+    .claw-core {
+      animation: lionClawHeat 0.5s ease-out calc(var(--d) + #{$slash}) both;
+    }
+
+    /* 3 halos puis 3 cœurs : même décalage que le masque, griffure par griffure */
+    path:nth-child(3n + 1) {
+      animation-delay: calc(var(--d) + #{$slash} + 0.03s);
+    }
+
+    path:nth-child(3n + 2) {
+      animation-delay: calc(var(--d) + #{$slash} + 0.015s);
+    }
+  }
+
+  /* la patte : un repère à la taille de la carte (cqw / cqh) dans lequel on déplace
+     la pointe de la griffe du milieu le long de la griffure du milieu */
+  .lion-paw-track {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    container-type: size;
+  }
+
+  .lion-paw {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* la griffe du milieu (142, 407 sur 300 × 410) est placée au coin haut-gauche de la carte */
+    width: 130cqw;
+    height: 177.67cqw;
+    margin-left: -61.53cqw;
+    margin-top: -176.37cqw;
+    transform-origin: 47.33% 99.27%;
+    overflow: visible;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
+    will-change: transform, opacity;
+    animation: lionPaw $paw linear calc(var(--d) + 0.02s) both;
+
+    .paw-outline > * {
+      fill: #2b1603;
+      stroke: #2b1603;
+      stroke-width: 12;
+      stroke-linejoin: round;
+    }
+
+    .paw-fur > * {
+      fill: #d9a04a;
+    }
+
+    .paw-shade path {
+      fill: none;
+      stroke: #a0661f;
+      stroke-width: 6;
+      stroke-linecap: round;
+    }
+
+    /* les griffes sortent de sous les doigts, avec un éclat */
+    .paw-claws path {
+      fill: #fff8e8;
+      stroke: #2b1603;
+      stroke-width: 5;
+      stroke-linejoin: round;
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: lionClawsOut 0.22s cubic-bezier(0.34, 1.8, 0.64, 1) calc(var(--d) + 0.3s) both;
+    }
+  }
+}
+
+@keyframes lionClawReveal {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lionClawGlow {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes lionClawHeat {
+  0% {
+    fill: #fff;
+  }
+  35% {
+    fill: #ffe08a;
+  }
+  100% {
+    fill: #fff3e0;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* la carte encaisse le coup de patte (vers le bas-gauche, sens de la griffure) */
+@keyframes lionClawJolt {
+  0%, 100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(-9px, 10px) rotate(-0.9deg);
+  }
+  40% {
+    transform: translate(3px, -3px) rotate(0.3deg);
+  }
+  65% {
+    transform: translate(-1px, 1px);
+  }
+}
+
+/* trajet de la pointe de la griffe du milieu (cqw / cqh = % de la carte) :
+   entrée dans le coin, petite respiration, élan vers le haut, puis le coup
+   le long de la griffure du milieu (65, -4) → (3, 104) */
+@keyframes lionPaw {
+  0% {
+    opacity: 0;
+    transform: translate(105cqw, -15cqh) rotate(30deg);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(70cqw, 50cqh) rotate(20deg);
+    animation-timing-function: ease-in-out;
+  }
+  50% {
+    transform: translate(68cqw, 46cqh) rotate(18deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  62% {
+    transform: translate(61cqw, 4cqh) rotate(24deg);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.6);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(-2cqw, 112cqh) rotate(16deg);
+  }
+  90% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-25cqw, 150cqh) rotate(14deg);
+  }
+}
+
+@keyframes lionClawsOut {
+  0% {
+    transform: scaleY(0.35);
+    fill: #fff8e8;
+  }
+  45% {
+    fill: #fff;
+  }
+  100% {
+    transform: none;
+    fill: #fff8e8;
+  }
+}
+
+@keyframes lionShred {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--tx), var(--ty)) rotate(var(--r));
+    opacity: 0;
+  }
+}
+
+
+/* transform + opacity uniquement (pas de filtre animé) pour rester fluide */
+@keyframes lionZoom {
+  0% {
+    opacity: 0.6;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

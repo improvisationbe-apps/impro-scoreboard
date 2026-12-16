@@ -17,6 +17,15 @@
     ></app-team-manager-panel>
   </div>
 </div>
+@if (gameData.value().teamA?.name && gameData.value().teamB?.name) {
+  <div class="row mt-3">
+    <div class="col d-grid">
+      <button class="btn btn-primary btn-lg fw-bold" (click)="onPointForBothTeams()">
+        +1 point pour les deux équipes
+      </button>
+    </div>
+  </div>
+}
 <div class="row mt-3">
   <app-impro-manager-panel class="col-7"
                            [improData]="improData.value()"
@@ -24,6 +33,8 @@
 
   />
   <div class="col-5">
+    <!-- chrono de l'impro, masqué (SHOW_IMPRO_TIMER) : seul le temps du round reste -->
+    @if (showImproTimer) {
     <app-time-manager-panel [label]="'Impro'"
                             [baseTime]="improData.value().duration"
                             [reviseTime]="improData.value().alsoReviseDuration"
@@ -34,6 +45,7 @@
                             (resetTime)="onImproReset()"
                             (adjustTIme)="onAdjustImproTime($event)"
     />
+    }
     <app-time-manager-panel [label]="'Round'"
                             [baseTime]="2700"
                             [delay]="50000"

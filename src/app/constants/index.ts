@@ -6,3 +6,4 @@ export * from './media-extentions.constants'
 export * from './logo.constants';
 export * from './vote.constants';
 export * from './mascot.constants';
+export * from './timer.constants';

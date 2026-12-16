@@ -6,6 +6,7 @@ import {ImproNbPlayers} from "@enums/impro-nb-players.enum";
 import {values} from 'lodash-es';
 import { ImproNbPlayersShortLabel} from "@constants/impro-nb-players.constants";
 import {ImproCsvService} from "@services/impro-csv.service";
+import {SHOW_IMPRO_TIMER} from "@constants/timer.constants";
 
 @Component({
   selector: 'app-impro-manager-panel',
@@ -17,6 +18,7 @@ import {ImproCsvService} from "@services/impro-csv.service";
   styleUrl: './impro-manager-panel.component.scss'
 })
 export class ImproManagerPanelComponent {
+  readonly showImproTimer = SHOW_IMPRO_TIMER;
   protected readonly ImproType = ImproType;
   protected readonly ImproNbPlayersValues = values(ImproNbPlayers);
   protected readonly ImproNbPlayersLabel = ImproNbPlayersShortLabel;

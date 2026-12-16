@@ -1,0 +1,296 @@
+/* ================================================================
+   Requins : la carte est une mer de nuit. Un aileron fend la surface,
+   plonge, puis le requin (la photo) remonte de l'eau dans une gerbe
+   d'éclaboussures pendant que le niveau de l'eau descend et que la
+   nuit se dissipe (transition douce, sans bord net).
+   Transform + opacity uniquement, pour rester fluide.
+   ================================================================ */
+@use 'sass:list';
+
+$water-line: 38%;
+$breach: 0.75s;
+
+/* gerbe d'éclaboussures : [x, y] du sommet de chaque goutte */
+$drops: (-150px -170px) (-110px -230px) (-70px -280px) (-30px -310px) (10px -300px) (50px -270px)
+  (90px -240px) (130px -190px) (160px -130px) (-180px -110px) (-50px -200px) (70px -210px);
+
+/* bulles : [left, taille, délai] */
+$bubbles: (12% 8px 0s) (25% 12px 0.2s) (38% 6px 0.08s) (52% 10px 0.3s) (64% 7px 0.14s)
+  (76% 12px 0.03s) (88% 8px 0.24s) (18% 6px 0.36s) (45% 9px 0.42s) (70% 6px 0.33s)
+  (30% 10px 0.48s) (82% 7px 0.45s);
+
+.player-bar.reveal[data-fx="requins"] {
+  --reveal-at: 1.2s;
+  --glow-at: calc(var(--d) + #{$breach});
+  /* tremblement (comme les lions) quand le requin jaillit : listé en dernier et sans fill */
+  animation: sharkCardIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both,
+  cardShake 0.55s linear calc(var(--d) + #{$breach});
+
+  .player-photo,
+  .player-mascot {
+    will-change: transform, opacity;
+    animation: sharkBreach 1.1s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) + #{$breach} - 0.1s) both;
+  }
+
+  .shark-sea {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+    /* largeur de la carte pour les déplacements en transform (cqw) */
+    container-type: inline-size;
+
+    /* ciel de nuit au-dessus de l'eau : se dissipe pendant que l'eau descend */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #000 0%, #021022 $water-line);
+      animation: sharkNightFade 0.9s ease-in-out calc(var(--d) + #{$breach} + 0.05s) both;
+    }
+  }
+
+  .shark-fin {
+    position: absolute;
+    top: calc(#{$water-line} - 48px);
+    left: 0;
+    width: 72px;
+    height: 58px;
+    will-change: transform, opacity;
+    animation: sharkFin 0.8s ease-in-out calc(var(--d) + 0.02s) both;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    path {
+      fill: #3c4f5f;
+      stroke: #8aa6bb;
+      stroke-width: 2;
+    }
+  }
+
+  /* sillage d'écume derrière l'aileron */
+  .shark-wake {
+    position: absolute;
+    top: calc(#{$water-line} - 3px);
+    left: 0;
+    width: 150px;
+    height: 5px;
+    margin-left: -110px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85));
+    will-change: transform, opacity;
+    animation: sharkWake 0.8s ease-in-out calc(var(--d) + 0.02s) both;
+  }
+
+  .shark-water {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: $water-line;
+    bottom: 0;
+    background: linear-gradient(180deg, var(--team-color, #3399cc) 0%, #062a4a 45%, #01101e 100%);
+    /* le niveau descend en gardant sa surface ondulée */
+    will-change: transform, opacity;
+    animation: sharkWaterDrop 1s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--d) + #{$breach}) both;
+  }
+
+  /* surface ondulée qui avance */
+  .shark-wave {
+    position: absolute;
+    top: -10px;
+    left: 0;
+    width: 200%;
+    height: 20px;
+    animation: sharkWave 1.2s linear 2;
+
+    path {
+      fill: var(--team-color, #3399cc);
+    }
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: -12px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    animation: sharkBubble 0.9s ease-in 2 both;
+  }
+
+  @for $i from 1 through list.length($bubbles) {
+    $b: list.nth($bubbles, $i);
+    .bubble:nth-child(#{$i + 1}) {
+      left: list.nth($b, 1);
+      width: list.nth($b, 2);
+      height: list.nth($b, 2);
+      animation-delay: calc(var(--d) + #{list.nth($b, 3)});
+    }
+  }
+
+  .shark-splash {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .drop {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    margin: -8px 0 0 -6px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 35% 30%, #fff 0%, var(--team-color, #3399cc) 70%);
+    opacity: 0;
+    animation: sharkDrop 1.1s cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--d) + #{$breach}) both;
+  }
+
+  @for $i from 1 through list.length($drops) {
+    $p: list.nth($drops, $i);
+    .drop:nth-child(#{$i}) {
+      --x: #{list.nth($p, 1)};
+      --y: #{list.nth($p, 2)};
+      animation-delay: calc(var(--d) + #{$breach} + 0.1s + #{($i % 4) * 0.04s});
+    }
+  }
+}
+
+@keyframes sharkCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(4%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* déplacements en transform (cqw = % de la largeur de la carte) : fluide, sans recalcul de mise en page */
+@keyframes sharkFin {
+  0% {
+    opacity: 0;
+    transform: translateX(-30cqw);
+  }
+  10% {
+    opacity: 1;
+  }
+  25% {
+    transform: translateX(-2cqw) translateY(-4px);
+  }
+  50% {
+    transform: translateX(26cqw) translateY(2px);
+  }
+  72% {
+    transform: translateX(50cqw);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(58cqw) translateY(60px) rotate(12deg);
+  }
+}
+
+@keyframes sharkWake {
+  0% {
+    opacity: 0;
+    transform: translateX(-30cqw);
+  }
+  15% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: translateX(50cqw);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(58cqw);
+  }
+}
+
+@keyframes sharkWave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes sharkBubble {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-330px);
+    opacity: 0;
+  }
+}
+
+@keyframes sharkNightFade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sharkWaterDrop {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(100% + 14px));
+    opacity: 0;
+  }
+}
+
+/* transform + opacity uniquement (pas de filtre animé) pour rester fluide */
+@keyframes sharkBreach {
+  0% {
+    opacity: 0;
+    transform: translateY(35%) scale(0.95) rotate(3deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-2.5%) scale(1.02) rotate(-0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sharkDrop {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.4), calc(var(--y) * -0.2 + 160px)) scale(0.7);
+  }
+}

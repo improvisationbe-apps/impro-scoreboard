@@ -18,6 +18,7 @@ import {ImproData} from "@models/impro-data";
 import {ImproDataService} from "@services/impro-data.service";
 import {TeamMetadata} from "@models/team-metadata";
 import {GameData} from "@models/game-data";
+import {SHOW_IMPRO_TIMER} from "@constants/timer.constants";
 
 @Component({
   selector: 'app-display-match-manager',
@@ -32,6 +33,7 @@ import {GameData} from "@models/game-data";
 })
 export class DisplayMatchManagerComponent {
   readonly TeamNumber = TeamNumber;
+  readonly showImproTimer = SHOW_IMPRO_TIMER;
 
   teams: ResourceRef<Record<string, TeamMetadata>>  = this._improDataService.teams;
   gameData: ResourceRef<GameData> = this._improDataService.gameData;
@@ -53,6 +55,20 @@ export class DisplayMatchManagerComponent {
     const updatedGameData = this.gameData.value().clone()
       .withTeamA(teamNumber === TeamNumber.TEAM_A ? this.gameData.value().teamA.withFouls(0) : this.gameData.value().teamA.withScore(++this.gameData.value().teamA.score))
       .withTeamB(teamNumber === TeamNumber.TEAM_B ? this.gameData.value().teamB.withFouls(0) : this.gameData.value().teamB.withScore(++this.gameData.value().teamB.score))
+
+    this._improDataService.saveGameData(updatedGameData)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe((data) => {
+        this.gameData.set(data.clone());
+      });
+  }
+
+  /** Impro ex æquo : un point pour chaque équipe. */
+  onPointForBothTeams(): void {
+    const gameData = this.gameData.value();
+    const updatedGameData = gameData.clone()
+      .withTeamA(gameData.teamA.clone().withScore(gameData.teamA.score + 1))
+      .withTeamB(gameData.teamB.clone().withScore(gameData.teamB.score + 1));
 
     this._improDataService.saveGameData(updatedGameData)
       .pipe(takeUntilDestroyed(this._destroyRef))

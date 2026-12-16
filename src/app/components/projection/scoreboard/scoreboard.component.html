@@ -22,7 +22,8 @@
                              [leading]="leader() === Team.TEAM_A"
         />
         <div class="round-timer">
-          @if(improData().isImproRunning){
+          <!-- chrono de l'impro, masqué (SHOW_IMPRO_TIMER) : le logo reste au centre -->
+          @if(showImproTimer && improData().isImproRunning){
             <br><span id="round-timer">{{ improTimer() | formatTime }}</span>
           } @else {
             <div class="scoreboard-logo-stack">
@@ -30,9 +31,16 @@
                 <!-- Une équipe passe en tête : au moment fort de la célébration de sa mascotte, sa couleur
                      balaie le logo depuis son côté, par-dessus l'ancien logo -->
                 @for (c of [change]; track c.id) {
-                  <div class="logo-change" [attr.data-from]="c.from" [style.--logo-delay]="c.delay">
+                  <div class="logo-change" [attr.data-from]="c.from" [class.logo-bites]="c.bites" [style.--logo-delay]="c.delay">
                     <img [src]="c.previous" alt="" class="scoreboard-logo"/>
-                    <img [src]="logoSrc()" alt="improvisation.be" class="scoreboard-logo logo-reveal"/>
+                    @if (c.bites) {
+                      <!-- requin : premier point, deuxième point, puis le point et « be », un par claquement -->
+                      <img [src]="logoSrc()" alt="" class="scoreboard-logo logo-bite logo-bite-1"/>
+                      <img [src]="logoSrc()" alt="" class="scoreboard-logo logo-bite logo-bite-2"/>
+                      <img [src]="logoSrc()" alt="improvisation.be" class="scoreboard-logo logo-bite logo-bite-3"/>
+                    } @else {
+                      <img [src]="logoSrc()" alt="improvisation.be" class="scoreboard-logo logo-reveal"/>
+                    }
                   </div>
                 }
               } @else {

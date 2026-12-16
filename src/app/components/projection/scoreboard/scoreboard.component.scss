@@ -72,6 +72,9 @@
    (gauche = équipe A, droite = B) et le logo pulse au passage. Le
    retour au blanc (égalité) n'est pas animé. --logo-delay cale le départ sur le moment
    fort de la célébration de la mascotte (rugissement, claquement…).
+   Requin (.logo-bites) : un claquement de mâchoire par partie colorée
+   du logo (premier point, deuxième point, puis le point et « be ») ;
+   la pulsation arrive au dernier claquement.
    ================================================================ */
 .logo-change {
   display: grid;
@@ -93,6 +96,66 @@
 
 
 
+.logo-change.logo-bites {
+  /* même pulsation que les autres équipes, mais au dernier claquement (0,55 s après le premier) */
+  animation-delay: calc(var(--logo-delay, 0s) + 0.55s);
+
+}
+
+/* Requin : chaque claquement colore une partie du logo. Les zones sont en % du logo
+   (assets/logos/logo_principal - white *.svg) : seules les parties colorées y diffèrent
+   du logo blanc, les zones peuvent donc déborder sur le texte blanc. */
+.logo-bite {
+  animation: 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+/* point de « IMPRO » */
+.logo-bite-1 {
+  animation-name: logoBite1;
+  animation-delay: var(--logo-delay, 0s);
+}
+
+/* point de « VISATION » */
+.logo-bite-2 {
+  animation-name: logoBite2;
+  animation-delay: calc(var(--logo-delay, 0s) + 0.29s);
+}
+
+/* point et « be » */
+.logo-bite-3 {
+  animation-name: logoBite3;
+  animation-duration: 0.25s;
+  animation-delay: calc(var(--logo-delay, 0s) + 0.55s);
+}
+
+/* chaque point se remplit depuis son centre */
+@keyframes logoBite1 {
+  from {
+    clip-path: inset(16% 64.6% 84% 35.4%);
+  }
+  to {
+    clip-path: inset(0 59.5% 66.5% 30.5%);
+  }
+}
+
+@keyframes logoBite2 {
+  from {
+    clip-path: inset(50% 55.2% 50% 44.8%);
+  }
+  to {
+    clip-path: inset(33% 50.3% 33% 40%);
+  }
+}
+
+@keyframes logoBite3 {
+  from {
+    clip-path: polygon(49.5% 67%, 49.5% 67%, 49.5% 67%, 49.5% 67%, 49.5% 100%, 49.5% 100%);
+  }
+  to {
+    clip-path: polygon(49.5% 67%, 60.3% 67%, 60.3% 0%, 100% 0%, 100% 100%, 49.5% 100%);
+  }
+}
+
 @keyframes logoWipeLeft {
   from {
     clip-path: inset(0 100% 0 0);
@@ -110,6 +173,8 @@
     clip-path: inset(0 0 0 0);
   }
 }
+
+
 
 
 

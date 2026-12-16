@@ -1,4 +1,4 @@
-import {Component, computed, input, InputSignal, Signal} from '@angular/core';
+import {Component, computed, effect, input, InputSignal, Signal} from '@angular/core';
 import {Team} from "@models/team";
 import {TeamMetadata} from "@models/team-metadata";
 import {find, keyBy} from "lodash-es";
@@ -60,16 +60,25 @@ export class TeamPresentationComponent {
   /** Bulles, gouttes, plumes… : 12 éléments animés par carte (positions dans fx/*.scss). */
   readonly fxParticles = Array.from({length: 12});
 
-  /** Rang d'apparition de chaque joueur affiché, figé tant qu'il reste affiché : seuls les joueurs
-   *  révélés ensemble sont décalés entre eux (un joueur révélé seul apparaît sans attendre). */
-  private _staggerByKey: Record<string, number> = {};
-  staggerByKey: Signal<Record<string, number>> = computed(() => {
-    const next: Record<string, number> = {};
-    let rank = 0;
-    for (const key of Object.keys(this.displayedPlayers())) {
-      next[key] = key in this._staggerByKey ? this._staggerByKey[key] : rank++;
+  /** Joueurs qui jouent leur entrée en scène : seulement celui qu'on vient d'afficher seul (bouton du
+   *  joueur dans la régie). « Afficher tous », l'ouverture de l'écran ou un changement d'équipe affichent
+   *  les joueurs directement, sans animation. Un joueur garde son entrée tant qu'il reste affiché, pour
+   *  qu'elle ne soit pas coupée par l'arrivée du suivant. */
+  private _previousTeam?: string;
+  private _previousDisplayed: Set<string> | null = null;
+  private _animated = new Set<string>();
+  animatedKeys: Signal<Set<string>> = computed(() => {
+    const teamName = this.team().name;
+    const keys = Object.keys(this.displayedPlayers());
+    const previous = teamName === this._previousTeam ? this._previousDisplayed : null;
+    const next = new Set<string>(previous ? keys.filter(key => this._animated.has(key)) : []);
+    const added = previous ? keys.filter(key => !previous.has(key)) : [];
+    if (added.length === 1) {
+      next.add(added[0]);
     }
-    this._staggerByKey = next;
+    this._previousTeam = teamName;
+    this._previousDisplayed = new Set(keys);
+    this._animated = next;
     return next;
   });
 
@@ -92,5 +101,8 @@ export class TeamPresentationComponent {
 
 
   constructor(private _improDataService: ImproDataService) {
+    // Suit les joueurs affichés dès l'ouverture de l'écran, même sans carte : sinon le premier joueur
+    // affiché n'aurait pas d'état précédent pour comparer et apparaîtrait sans animation.
+    effect(() => this.animatedKeys());
   }
 }

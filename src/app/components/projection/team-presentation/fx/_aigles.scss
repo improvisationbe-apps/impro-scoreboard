@@ -1,0 +1,240 @@
+/* ================================================================
+   Aigles : au crépuscule, l'aigle en silhouette arrive de loin devant
+   le soleil en battant des ailes, puis fonce sur la caméra ailes
+   grandes ouvertes et serres tendues : son ombre envahit toute la
+   carte, et le joueur apparaît quand elle s'efface.
+   Transform + opacity uniquement, pour rester fluide.
+   ================================================================ */
+$flight: 1.3s;   // vol de l'aigle, jusqu'à ce que son ombre couvre toute la carte
+$reveal: 1.35s;  // l'ombre et le ciel s'effacent sur le joueur
+
+
+.player-bar.reveal[data-fx="aigles"] {
+  --reveal-at: #{$reveal};
+  --glow-at: calc(var(--d) + #{$reveal});
+  /* tremblement (comme les lions) quand l'ombre de l'aigle couvre la carte : sans fill */
+  animation: fadeIn 0.3s ease-out var(--d) both,
+  cardShake 0.55s linear calc(var(--d) + #{$reveal} - 0.05s);
+
+  .player-photo,
+  .player-mascot {
+    will-change: transform, opacity;
+    animation: eaglePhoto 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--d) + #{$reveal} - 0.05s) both;
+  }
+
+  /* ciel qui couvre la carte (avec l'aigle), effacé quand l'ombre de l'aigle a tout couvert */
+  .eagle-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    container-type: size;
+    /* crépuscule : soleil bas sur l'horizon, halo qui teinte le ciel en jaune, haut du ciel orangé */
+    background:
+      radial-gradient(circle at 50% 84%, #fffbe6 0, #fff1b0 7%, #ffd84d 11%, rgba(255, 200, 60, 0.75) 24%, rgba(255, 170, 40, 0) 60%),
+      linear-gradient(180deg, #7a3b2e 0%, #c8582a 22%, #ec8a2c 45%, #f8bb35 68%, #ffd85a 100%);
+    will-change: opacity;
+    animation: eagleSky 0.4s ease-in calc(var(--d) + #{$reveal}) both;
+
+    /* collines en contre-jour sur l'horizon, devant le soleil ; crête à ~90 % au centre */
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 15%;
+      background: #2a1408;
+      clip-path: polygon(0 45%, 12% 30%, 26% 42%, 40% 22%, 55% 38%, 68% 18%, 82% 34%, 100% 26%, 100% 100%, 0 100%);
+    }
+  }
+
+  /* vol : balancement gauche-droite (ici), montée, inclinaison et grossissement (sur le svg) ; chaque
+     mouvement est une animation séparée et douce, pour un vol continu sans à-coups */
+  .eagle-flight {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    will-change: transform, opacity;
+    animation: eagleSway $flight ease-in-out calc(var(--d) + 0.05s) both;
+  }
+
+  /* silhouette (400 × 300) : le centre du corps (200, 150) est au centre de la carte, quelle que soit
+     sa largeur ; elle part du soleil et grandit jusqu'à couvrir toute la carte */
+  .eagle-bird {
+    position: absolute;
+    left: 5cqw;
+    width: 90cqw;
+    top: calc(50cqh - 33.75cqw);
+    overflow: visible;
+    fill: #1e0e05;
+    /* contour du même ton, angles arrondis : silhouette plus douce */
+    stroke: #1e0e05;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    transform-origin: 50% 50%;
+    will-change: transform;
+    animation: eagleRise $flight cubic-bezier(0.3, 0, 0.4, 1) calc(var(--d) + 0.05s) both,
+    eagleBank $flight ease-in-out calc(var(--d) + 0.05s) both,
+    eagleApproach $flight linear calc(var(--d) + 0.05s) both;
+  }
+
+  /* ailes : le bras pivote à l'épaule, la main (rémiges) au poignet avec un léger retard et plus
+     d'amplitude, ce qui donne un battement en vague ; --m inverse les angles pour l'aile droite */
+  .eagle-wing {
+    --m: 1;
+    transform-box: view-box;
+    will-change: transform;
+    animation: eagleWing $flight linear calc(var(--d) + 0.05s) both;
+
+    &.wing-r {
+      --m: -1;
+    }
+  }
+
+  .eagle-hand {
+    transform-box: view-box;
+    will-change: transform;
+    animation: eagleHand $flight linear calc(var(--d) + 0.1s) both;
+  }
+
+  /* pattes repliées en vol, serres tendues vers la caméra à la fin */
+  .eagle-legs {
+    transform-box: view-box;
+    will-change: transform;
+    animation: eagleLegs $flight ease-in-out calc(var(--d) + 0.05s) both;
+  }
+
+}
+
+/* balancement gauche-droite, et apparition au départ */
+@keyframes eagleSway {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  8% {
+    opacity: 1;
+  }
+  35% {
+    transform: translateX(-9cqw);
+  }
+  70% {
+    transform: translateX(5cqw);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* montée depuis le soleil jusqu'au centre de la carte */
+@keyframes eagleRise {
+  from {
+    translate: 0 34cqh;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* inclinaison dans le sens du balancement */
+@keyframes eagleBank {
+  0%, 100% {
+    rotate: 0deg;
+  }
+  18% {
+    rotate: -7deg;
+  }
+  52% {
+    rotate: 6deg;
+  }
+  85% {
+    rotate: -2deg;
+  }
+}
+
+/* grossissement : progression géométrique (vitesse d'approche régulière à l'œil), qui s'emballe à la
+   fin quand l'aigle fonce sur la caméra jusqu'à couvrir toute la carte */
+@keyframes eagleApproach {
+  0% {
+    scale: 0.08;
+  }
+  30% {
+    scale: 0.16;
+  }
+  55% {
+    scale: 0.34;
+  }
+  72% {
+    scale: 0.7;
+  }
+  86% {
+    scale: 1.7;
+  }
+  94% {
+    scale: 4.2;
+  }
+  100% {
+    scale: 12;
+  }
+}
+
+/* bras de l'aile : 3 battements souples, puis grand ouvert pour foncer sur la caméra
+   (angles de l'aile gauche ; positif = bout de l'aile vers le haut) */
+@keyframes eagleWing {
+  0%, 20%, 40%, 60% {
+    transform: rotate(calc(24deg * var(--m)));
+    animation-timing-function: ease-in-out;
+  }
+  10%, 30%, 50% {
+    transform: rotate(calc(-22deg * var(--m)));
+    animation-timing-function: ease-in-out;
+  }
+  76%, 100% {
+    transform: rotate(calc(10deg * var(--m)));
+  }
+}
+
+/* main de l'aile (rémiges) : même rythme, décalée et plus ample, puis bien étendue */
+@keyframes eagleHand {
+  0%, 20%, 40%, 60% {
+    transform: rotate(calc(16deg * var(--m)));
+    animation-timing-function: ease-in-out;
+  }
+  10%, 30%, 50% {
+    transform: rotate(calc(-20deg * var(--m)));
+    animation-timing-function: ease-in-out;
+  }
+  76%, 100% {
+    transform: rotate(calc(4deg * var(--m)));
+  }
+}
+
+/* serres : cachées sous la queue en vol, descendues et tendues vers la caméra à la fin */
+@keyframes eagleLegs {
+  0%, 58% {
+    transform: none;
+  }
+  78%, 100% {
+    transform: translateY(30px);
+  }
+}
+
+@keyframes eagleSky {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes eaglePhoto {
+  0% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
