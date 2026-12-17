@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  color: #fff;
+}
+
+/* Conteneur principal du composant enfant */
+.main-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  padding-bottom: 24px;
+}
+
+/* Conteneur des joueurs - ligne unique */
+.players-container {
+  display: flex;
+  flex-wrap: nowrap;      /* ligne unique */
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  height: auto;           /* hauteur dynamique */
+  max-height: 50vh;       /* jamais dépasser 50% de la fenêtre */
+  justify-content: center; /* rangée centrée quand les cartes sont plafonnées */
+}
+
+/* Barre de joueur - largeur flexible et hauteur proportionnelle */
+.player-bar {
+  position: relative;
+  flex: 1 1 0;           /* largeur flexible */
+  min-width: 0;           /* permet de réduire si beaucoup de joueurs */
+  overflow: hidden;
+  background-color: black;
+  height: 20vw;
+  max-height: 100%;       /* jamais dépasser le container */
+  max-width: calc(20vw * 0.85); /* pas de cartes trop larges avec peu de joueurs */
+}
+
+/* Le coach, en tête de rangée, un peu séparé des joueurs */
+.player-bar.coach {
+  margin-right: 2vw;
+}
+
+/* Décors de l'équipe en fond de carte, pleine hauteur, collés aux bords gauche et droit,
+   derrière les photos détourées (comme sur l'écran d'une équipe) */
+.card-layout {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  z-index: 0;
+}
+
+.card-layout-left {
+  left: 0;
+}
+
+.card-layout-right {
+  right: 0;
+}
+
+/* Image du joueur */
+.player-photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Numéro du joueur */
+.player-number {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
+  user-select: none;
+}
+
+/* Overlay en bas de la carte */
+.overlay {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  width: 100%;
+  padding: 22px 16px;
+  color: #eee;
+  box-sizing: border-box;
+}
+
+/* Position du joueur */
+.player-position {
+  font-size: 1.3rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #bbb;
+  margin-bottom: 4px;
+}
+
+/* Nom du joueur qui rétrécit si la carte devient étroite */
+.player-name {
+  font-weight: 900;
+  user-select: none;
+  line-height: 1.1;
+  font-size: clamp(1rem, 4vw, 2.7rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

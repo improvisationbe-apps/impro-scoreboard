@@ -1,0 +1,41 @@
+<div class="container my-4">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h6 class="mb-0">Diaporama : cliquez sur une diapositive pour l'afficher</h6>
+    <button class="btn btn-sm btn-outline-secondary" (click)="reload()">Relire le dossier AFFICHES</button>
+  </div>
+
+  <div class="list-group mb-3">
+    @for (slide of slides(); track slideId(slide)) {
+      @let active = slideId(slide) === current();
+      <button class="list-group-item list-group-item-action d-flex align-items-center gap-3"
+              [class.active]="active"
+              (click)="select(slide)">
+        <span class="thumb">
+          @switch (slide.kind) {
+            @case ('logo') {
+              <img [src]="logoSrc" alt="Logo"/>
+            }
+            @case ('social') {
+              <img [src]="'assets/qrcodes/' + slide.network + '.png'" [alt]="slide.network"/>
+            }
+            @case ('poster') {
+              <img [src]="slide.src" [alt]="slide.file"/>
+            }
+            @default {
+              <span class="thumb-text">www</span>
+            }
+          }
+        </span>
+        <span class="flex-grow-1 text-start">{{ slideLabel(slide) }}</span>
+        @if (active) {
+          <span class="badge bg-primary-subtle text-bg-light">En cours</span>
+        }
+      </button>
+    }
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <button class="btn btn-outline-primary" (click)="previous()">Précédente</button>
+    <button class="btn btn-outline-primary" (click)="next()">Suivante</button>
+  </div>
+</div>

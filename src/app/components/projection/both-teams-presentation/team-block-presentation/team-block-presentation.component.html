@@ -1,0 +1,28 @@
+<div>
+  <div class="main-container px-3"
+  >
+
+    <div class="players-container">
+      @for (player of orderedPlayers(); track player.key) {
+        @let playerValue = player.value;
+        @let playerMetadata = playersByCode()[playerValue.code];
+        <div class="player-bar" [class.coach]="player.key === Role.COACH">
+          <!-- Décors de l'équipe dans le fond de la carte, comme sur l'écran d'une équipe -->
+          <app-team-layout class="card-layout card-layout-left" [team]="team()" side="left"/>
+          <app-team-layout class="card-layout card-layout-right" [team]="team()" side="right"/>
+          @let playerImg = playerMetadata?.imgSrc(teamMetadata(), player.key) ?? teamMetadata()?.playerImgFallback;
+          <img [src]="playerImg" [alt]="playerValue.code"
+               class="player-photo"/>
+          <div *ngIf="playerValue.number" class="player-number">#{{ playerValue.number }}</div>
+          <div class="overlay">
+            @if (player.key === Role.COACH) {
+              <div class="player-position">Coach</div>
+            }
+            <div class="player-name">{{ playerMetadata?.displayName }}</div>
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

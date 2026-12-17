@@ -1,0 +1,17 @@
+<div [ngStyle]="screenStyle()">
+  <div class="main-container text-white d-flex flex-column"
+       [ngStyle]="containerStyle()"
+  >
+    <div class="teams-wrapper d-flex flex-column" [class.pushed-on-top]="projectionMode() === ProjectionMode.PUSHED_ON_TOP">
+      <app-team-block-presentation class="team-block"
+                                   [team]="gameData().teamA"
+                                   [players]="players.value()"
+      />
+
+      <app-team-block-presentation class="team-block"
+                                   [team]="gameData().teamB"
+                                   [players]="players.value()"
+      />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+.main-container {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh; /* prend toute la fenêtre */
+  box-sizing: border-box;
+  align-items: center;
+  background-color: black;
+}
+
+/* Les deux rangées occupent la hauteur disponible et sont centrées verticalement ;
+   en mode "en hauteur" (projecteur près du sol) elles restent en haut. */
+.teams-wrapper {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  justify-content: center;
+  gap: 2vh;
+}
+
+.teams-wrapper.pushed-on-top {
+  justify-content: flex-start;
+}
