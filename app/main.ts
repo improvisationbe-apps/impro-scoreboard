@@ -52,6 +52,10 @@ ipcMain.handle('list-match-files', () => {
 ipcMain.handle('list-affiches-files', () => {
   return fs.readdirSync(affichesFolder);
 });
+// Contenu d'une affiche (PDF rendu par pdf.js côté Angular) ; uniquement un fichier du dossier AFFICHES
+ipcMain.handle('read-affiche-file', (event, fileName: string) => {
+  return fs.readFileSync(path.join(affichesFolder, path.basename(fileName)));
+});
 
 // Mettre en plein écran une fenêtre spécifique
 ipcMain.handle('set-fullscreen', (event, windowName: 'control' | 'projection', fullscreen: boolean) => {

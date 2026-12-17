@@ -12,6 +12,8 @@ declare global {
       listMatchFiles: () => Promise<string[]>;
       getAffichesFolder: () => Promise<string>;
       listAffichesFiles: () => Promise<string[]>;
+      /** Octets d'un fichier du dossier AFFICHES. */
+      readAfficheFile: (fileName: string) => Promise<Uint8Array>;
 
       // --- Window ---
       setFullscreen: (windowName: 'control' | 'projection', fullscreen: boolean) => Promise<void>;

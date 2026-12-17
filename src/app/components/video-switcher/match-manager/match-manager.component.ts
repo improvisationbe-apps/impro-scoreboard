@@ -28,6 +28,9 @@ import {
   DisplayStarPlayerManagerComponent
 } from "@components/video-switcher/match-manager/display-star-player-manager/display-star-player-manager.component";
 import {
+  DisplayScreenSaverManagerComponent
+} from "@components/video-switcher/match-manager/display-screen-saver-manager/display-screen-saver-manager.component";
+import {
   DisplayVoteManagerComponent
 } from "@components/video-switcher/match-manager/display-vote-manager/display-vote-manager.component";
 
@@ -42,7 +45,8 @@ import {
     DisplayTeamManagerComponent,
     DisplayPubsManagerComponent,
     DisplayStarPlayerManagerComponent,
-    DisplayVoteManagerComponent
+    DisplayVoteManagerComponent,
+    DisplayScreenSaverManagerComponent
   ],
   templateUrl: './match-manager.component.html',
   styleUrl: './match-manager.component.scss'

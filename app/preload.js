@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   listMatchFiles: () => ipcRenderer.invoke('list-match-files'),
   getAffichesFolder: () => ipcRenderer.invoke('get-affiches-folder'),
   listAffichesFiles: () => ipcRenderer.invoke('list-affiches-files'),
+  readAfficheFile: (fileName) => ipcRenderer.invoke('read-affiche-file', fileName),
 
   // --- Window ---
   setFullscreen: (windowName, fullscreen) =>

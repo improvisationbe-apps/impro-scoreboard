@@ -1,4 +1,4 @@
-import {computed, Injectable, ResourceRef} from "@angular/core";
+import {computed, Injectable, ResourceRef, signal, WritableSignal} from "@angular/core";
 import {LocalStorageService} from "@services/storage.service";
 import {HttpClient} from "@angular/common/http";
 import {GameDataDto, ImproDataDto, PlayerMetadataDto, TeamMetadataDto, TimerHandlingDto} from "../dtos";
@@ -79,6 +79,10 @@ export class ImproDataService {
         case StorageKey.STAR_PLAYER.toString(): {
           const dto = JSON.parse(event.newValue || '{}') as StarPlayerDto;
           this.starPlayer.set(new StarPlayer(dto));
+          break;
+        }
+        case StorageKey.SCREEN_SAVER_SLIDE.toString(): {
+          this.screenSaverSlide.set(JSON.parse(event.newValue || 'null') as string | null);
           break;
         }
       }
@@ -180,6 +184,18 @@ export class ImproDataService {
     loader: () => this.getStarPlayer(),
     defaultValue: StarPlayer.none()
   });
+
+  /**
+   * Diapositive de l'écran de veille (identifiant de screen-saver-slides.ts) : la projection l'écrit à chaque
+   * changement, la régie l'écrit pour sauter à une diapositive.
+   */
+  public screenSaverSlide: WritableSignal<string | null> =
+    signal(this._storageService.read<string>(StorageKey.SCREEN_SAVER_SLIDE));
+
+  saveScreenSaverSlide(id: string): void {
+    this._storageService.save<string>(StorageKey.SCREEN_SAVER_SLIDE, id);
+    this.screenSaverSlide.set(id);
+  }
 
   getTeams(): Observable<Record<string, TeamMetadata>> {
     return this._httpClient.get<Record<string, TeamMetadataDto>>('assets/data/equipes.json').pipe(

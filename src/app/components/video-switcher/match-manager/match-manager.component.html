@@ -52,6 +52,9 @@
   </div>
 
   @switch (displayedScreen.value()) {
+    @case (DisplayedScreen.SCREEN_SAVER) {
+      <app-display-screen-saver-manager/>
+    }
     @case (DisplayedScreen.MATCH) {
       <app-display-match-manager/>
     }

@@ -12,11 +12,14 @@
   @for (item of visible(); track item.key) {
     @let slide = item.slide;
     @switch (slide.kind) {
+      @case ('logo') {
+        <div class="slide slide-logo" [class.leaving]="item.leaving">
+          <img [src]="logoSrc" alt="Improvisation.be" class="big-logo"/>
+        </div>
+      }
       @case ('social') {
         @let network = slide.kind === 'social' ? slide.network : 'facebook';
         <div class="slide slide-social" [class.leaving]="item.leaving" [attr.data-network]="network">
-          <img [src]="logoSrc()" alt="Improvisation.be" class="screen-saver-logo"/>
-
           <div class="qr">
             <img [src]="'assets/qrcodes/' + network + '.png'" [alt]="network" class="w-100 h-100 object-fit-contain"/>
           </div>
@@ -27,7 +30,7 @@
       }
       @case ('website') {
         <div class="slide slide-website" [class.leaving]="item.leaving">
-          <img [src]="logoSrc()" alt="Improvisation.be" class="screen-saver-logo"/>
+          <img [src]="logoSrc" alt="Improvisation.be" class="screen-saver-logo"/>
 
           <span class="website-lead">Toutes les informations et les prochains matchs sur</span>
           <span class="website-url">www.improvisation.be</span>
@@ -35,10 +38,9 @@
       }
       @case ('poster') {
         @let src = slide.kind === 'poster' ? slide.src : '';
-        <!-- Affiche d'un prochain évènement, sous le logo, sur le fond habituel (décors des équipes) ;
-             elle remplit tout l'espace restant, même si l'image est plus petite -->
+        <!-- Affiche d'un prochain évènement, sur le fond habituel (décors des équipes) : toutes les affiches ont
+             exactement la même taille, quitte à être un peu déformées -->
         <div class="slide slide-poster" [class.leaving]="item.leaving">
-          <img [src]="logoSrc()" alt="Improvisation.be" class="screen-saver-logo poster-logo"/>
           <div class="poster-frame">
             <img [src]="src" alt="Prochain évènement" class="poster"/>
           </div>

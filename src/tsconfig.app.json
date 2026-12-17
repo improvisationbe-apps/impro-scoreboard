@@ -3,6 +3,7 @@
   "compilerOptions": {
     "outDir": "../out-tsc/app",
     "baseUrl": "",
+    "skipLibCheck": true,
     "types": [
       "node"
     ]
