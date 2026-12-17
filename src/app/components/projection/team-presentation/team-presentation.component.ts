@@ -11,6 +11,7 @@ import {Player} from "@models/player";
 import {whiteLogoForTeam} from "@constants/logo.constants";
 import {TeamLayoutComponent} from "@components/projection/team-layout/team-layout.component";
 import {TeamMascotComponent} from "@components/projection/team-mascot/team-mascot.component";
+import {ProjectionMode} from "@enums/projection-mode.enum";
 
 /** Équipes qui ont leur propre animation d'entrée (fx/_<code>.scss). */
 const FX_THEMES = ['requins', 'lions', 'pythons', 'aigles'];
@@ -34,6 +35,8 @@ export class TeamPresentationComponent {
   containerStyle = this._improDataService.containerStyle;
 
   team: InputSignal<Team> = input.required();
+  projectionMode: InputSignal<ProjectionMode> = input<ProjectionMode>(ProjectionMode.NORMAL);
+  protected readonly ProjectionMode = ProjectionMode;
 
   teamMetadata: Signal<TeamMetadata> = computed(() => {
     return find(this._improDataService.teams.value(), (team: TeamMetadata) => {

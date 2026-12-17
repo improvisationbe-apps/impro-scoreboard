@@ -27,6 +27,7 @@ export class DisplayScreenSaverManagerComponent {
 
   slides: Signal<Slide[]> = computed(() => buildSlides(this._posters()));
   current: Signal<string | null> = this._improDataService.screenSaverSlide;
+  locked: Signal<boolean> = this._improDataService.screenSaverLocked;
   /** Logo mono, comme sur l'écran de veille. */
   readonly logoSrc = whiteLogoForColor();
 
@@ -41,6 +42,11 @@ export class DisplayScreenSaverManagerComponent {
 
   select(slide: Slide): void {
     this._improDataService.saveScreenSaverSlide(slideId(slide));
+  }
+
+  /** Verrouille / déverrouille : la diapositive en cours reste affichée (on peut toujours en choisir une autre). */
+  toggleLock(): void {
+    this._improDataService.saveScreenSaverLocked(!this.locked());
   }
 
   previous(): void {

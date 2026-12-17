@@ -11,4 +11,5 @@ export enum StorageKey {
   STAR_PLAYER = 'starPlayer',
   MATCH_REPORT = 'matchReport',
   SCREEN_SAVER_SLIDE = 'screenSaverSlide',
+  SCREEN_SAVER_LOCKED = 'screenSaverLocked',
 }

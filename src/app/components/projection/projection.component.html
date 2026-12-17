@@ -11,10 +11,10 @@
     />
   }
   @case (DisplayedScreen.TEAM_A) {
-    <app-team-presentation [team]="gameData.value().teamA"/>
+    <app-team-presentation [team]="gameData.value().teamA" [projectionMode]="gameData.value().projectionMode"/>
   }
   @case (DisplayedScreen.TEAM_B) {
-    <app-team-presentation [team]="gameData.value().teamB"/>
+    <app-team-presentation [team]="gameData.value().teamB" [projectionMode]="gameData.value().projectionMode"/>
   }
   @case (DisplayedScreen.BOTH_TEAMS) {
     <app-both-teams-presentation [gameData]="gameData.value()"

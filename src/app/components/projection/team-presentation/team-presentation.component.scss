@@ -9,7 +9,12 @@
   color: #fff;
 }
 
+/* Hauteur des cartes joueurs. Projecteur en hauteur : tout l'écran est visible, les cartes
+   grandissent et l'ensemble est centré verticalement. Projecteur au sol : les 35vh du bas sont
+   masqués, l'ensemble reste en haut avec des cartes de 550px. */
 .main-container {
+  --bar-h: min(72vh, 900px);
+  justify-content: center;
   width: 100vw;
   min-height: 100vh;
   box-sizing: border-box;
@@ -19,6 +24,11 @@
   gap: 16px;
   background-color: black;
   padding-bottom: 24px;
+}
+
+.main-container.pushed-on-top {
+  --bar-h: 550px;
+  justify-content: flex-start;
 }
 
 .team-header {
@@ -76,7 +86,7 @@
    largeur mais ne dépassent pas le ratio d'une photo, et la rangée reste centrée. */
 .players-container {
   width: 100%;
-  height: 550px;
+  height: var(--bar-h);
   display: flex;
   gap: 6px;
   flex-wrap: nowrap;
@@ -87,7 +97,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  max-width: calc(550px * 0.66);
+  max-width: calc(var(--bar-h) * 0.66);
   border-radius: 12px;
   overflow: hidden;
   background-color: black;

@@ -85,6 +85,10 @@ export class ImproDataService {
           this.screenSaverSlide.set(JSON.parse(event.newValue || 'null') as string | null);
           break;
         }
+        case StorageKey.SCREEN_SAVER_LOCKED.toString(): {
+          this.screenSaverLocked.set(JSON.parse(event.newValue || 'false') === true);
+          break;
+        }
       }
     });
   }
@@ -195,6 +199,15 @@ export class ImproDataService {
   saveScreenSaverSlide(id: string): void {
     this._storageService.save<string>(StorageKey.SCREEN_SAVER_SLIDE, id);
     this.screenSaverSlide.set(id);
+  }
+
+  /** Diaporama verrouillé depuis la régie : la diapositive affichée reste à l'écran, sans passer à la suivante. */
+  public screenSaverLocked: WritableSignal<boolean> =
+    signal(this._storageService.read<boolean>(StorageKey.SCREEN_SAVER_LOCKED) === true);
+
+  saveScreenSaverLocked(locked: boolean): void {
+    this._storageService.save<boolean>(StorageKey.SCREEN_SAVER_LOCKED, locked);
+    this.screenSaverLocked.set(locked);
   }
 
   getTeams(): Observable<Record<string, TeamMetadata>> {

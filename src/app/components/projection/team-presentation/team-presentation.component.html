@@ -1,6 +1,7 @@
 <div [ngStyle]="screenStyle()">
   <div class="main-container px-3"
        [ngStyle]="containerStyle()"
+       [class.pushed-on-top]="projectionMode() === ProjectionMode.PUSHED_ON_TOP"
   >
     <div class="team-header">
 

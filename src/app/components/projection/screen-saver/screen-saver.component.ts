@@ -88,6 +88,17 @@ export class ScreenSaverComponent {
       const id = this._improDataService.screenSaverSlide();
       untracked(() => this._goTo(id));
     });
+
+    // Verrou de la régie : figé sur la diapositive en cours, le tour reprend au déverrouillage
+    effect(() => {
+      this._improDataService.screenSaverLocked();
+      untracked(() => {
+        if (this._started) {
+          clearTimeout(this._timer);
+          this._scheduleNext();
+        }
+      });
+    });
   }
 
   private _indexOf(id: string | null): number {
@@ -114,6 +125,9 @@ export class ScreenSaverComponent {
   }
 
   private _scheduleNext(): void {
+    if (this._improDataService.screenSaverLocked()) {
+      return;
+    }
     const slide = this.current();
     const duration = slide.kind === 'logo' ? LOGO_SLIDE_MS
       : slide.kind === 'poster' ? POSTER_SLIDE_MS

@@ -8,7 +8,7 @@ import {TeamMetadata} from "@models/team-metadata";
 import {TeamMascotComponent} from "@components/projection/team-mascot/team-mascot.component";
 import {mascotHitSeconds} from "@constants/mascot.constants";
 
-/** Équipes dont la mascotte a sa propre célébration quand elle passe en tête (marionnettes de team-mascot). */
+/** Équipes dont la mascotte a sa propre célébration à chaque point marqué (marionnettes de team-mascot). */
 const FX_THEMES = ['requins', 'lions', 'pythons', 'aigles'];
 
 @Component({
@@ -32,7 +32,7 @@ export class ScoreboardTeamComponent {
 
   teamNumber = input<TeamNumber>(TeamNumber.TEAM_A);
   team = input.required<Team>();
-  /** L'équipe mène (strictement) : sa mascotte célèbre quand elle passe en tête. */
+  /** L'équipe mène (strictement). */
   leading = input(false);
 
   teamMetadata: Signal<TeamMetadata> = computed(() => {
@@ -50,25 +50,25 @@ export class ScoreboardTeamComponent {
   /** Moment fort de la célébration (CSS --hit) : le cadre de la mascotte s'illumine à ce moment-là. */
   hitDelay: Signal<string> = computed(() => `${mascotHitSeconds(this.teamMetadata()?.code)}s`);
 
-  /** Incrémenté chaque fois que l'équipe passe en tête : la mascotte, rendue dans un @for qui suit
+  /** Incrémenté à chaque point marqué par l'équipe : la mascotte, rendue dans un @for qui suit
    *  cette clé, est recréée et rejoue donc sa célébration.
    *  0 = rien à célébrer (premier affichage). */
   celebrationKey = signal(0);
   private _lastTeamName?: string;
-  private _wasLeading?: boolean;
+  private _lastScore?: number;
 
   constructor() {
-    // Célèbre uniquement le passage en tête de la même équipe : pas au premier affichage (une équipe
-    // qui mène déjà ne célèbre pas), ni sur un point qui ne change pas le meneur, ni quand on change d'équipe.
+    // Célèbre chaque point gagné par la même équipe : pas au premier affichage, ni quand on retire
+    // un point (correction), ni quand on change d'équipe.
     effect(() => {
       const name = this.team().name;
-      const leading = this.leading();
+      const score = this.team().score;
       untracked(() => {
-        if (name === this._lastTeamName && this._wasLeading === false && leading) {
+        if (name === this._lastTeamName && this._lastScore !== undefined && score > this._lastScore) {
           this.celebrationKey.update(k => k + 1);
         }
         this._lastTeamName = name;
-        this._wasLeading = leading;
+        this._lastScore = score;
       });
     });
   }

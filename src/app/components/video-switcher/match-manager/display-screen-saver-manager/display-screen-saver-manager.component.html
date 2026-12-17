@@ -1,7 +1,17 @@
 <div class="container my-4">
   <div class="d-flex align-items-center justify-content-between mb-2">
     <h6 class="mb-0">Diaporama : cliquez sur une diapositive pour l'afficher</h6>
-    <button class="btn btn-sm btn-outline-secondary" (click)="reload()">Relire le dossier AFFICHES</button>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm"
+              [class.btn-warning]="locked()"
+              [class.btn-outline-secondary]="!locked()"
+              [title]="locked() ? 'Déverrouiller : le diaporama reprend son tour' : 'Verrouiller : la diapositive affichée reste à l\'écran'"
+              (click)="toggleLock()">
+        <i class="bi" [class.bi-lock-fill]="locked()" [class.bi-unlock]="!locked()"></i>
+        {{ locked() ? 'Verrouillé' : 'Verrouiller' }}
+      </button>
+      <button class="btn btn-sm btn-outline-secondary" (click)="reload()">Relire le dossier AFFICHES</button>
+    </div>
   </div>
 
   <div class="list-group mb-3">
@@ -28,7 +38,10 @@
         </span>
         <span class="flex-grow-1 text-start">{{ slideLabel(slide) }}</span>
         @if (active) {
-          <span class="badge bg-primary-subtle text-bg-light">En cours</span>
+          <span class="badge bg-primary-subtle text-bg-light">
+            @if (locked()) {<i class="bi bi-lock-fill"></i>}
+            En cours
+          </span>
         }
       </button>
     }

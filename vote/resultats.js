@@ -7,8 +7,6 @@ import {firebaseConfig} from './firebase-config.js';
 const POINTS = [3, 2, 1];
 /** Nombre de marches du podium : rangs denses, les ex æquo partagent une marche (1, 1, 2, 3). */
 const PODIUM = 3;
-/** Votes suspects : même signature d'appareil et même 1re étoile à moins de SUSPECT_GAP_SECONDS d'intervalle. */
-const SUSPECT_GAP_SECONDS = 60;
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
@@ -16,7 +14,6 @@ const auth = getAuth(app);
 const $ = (sel) => document.querySelector(sel);
 const signinEl = $('#signin'), signoutEl = $('#signout'), matchEl = $('#match'), refreshEl = $('#refresh'), countEl = $('#count'), statusEl = $('#status'), tableEl = $('#table');
 const windowEl = $('#window'), fromEl = $('#from'), toEl = $('#to');
-const tabsEl = $('#tabs'), suspectsEl = $('#suspects'), tabSuspectsEl = $('#tab-suspects');
 const drawEl = $('#draw'), drawResultEl = $('#draw-result');
 const newsletterEl = $('#newsletter'), newsletterTitleEl = $('#newsletter-title'), newsletterListEl = $('#newsletter-list'), copyNewsletterEl = $('#copy-newsletter');
 
@@ -58,67 +55,12 @@ function voteWindow() {
 }
 
 const fmtDateTime = (d) => d.toLocaleString('fr-BE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
-const fmtTimeSec = (d) => d.toLocaleTimeString('fr-BE', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
-
-/**
- * Votes suspects : même signature d'appareil (sig) et même 1re étoile à moins de `gapSeconds` du précédent bulletin
- * semblable. Le premier de chaque rafale est gardé. Rien n'est supprimé dans Firestore : c'est un filtre du
- * dépouillement, la liste des écartés est affichée dans l'onglet « Votes suspects ».
- */
-function splitSuspects(ballots, gapSeconds) {
-  const sorted = [...ballots].sort((a, b) => (a.data().createdAt?.toMillis?.() || 0) - (b.data().createdAt?.toMillis?.() || 0));
-  const lastSeen = new Map();
-  const kept = [], suspects = [];
-  for (const d of sorted) {
-    const b = d.data();
-    // sans signature (anciens bulletins, crypto indisponible) le bulletin n'est jamais suspect
-    if (!b.sig) { kept.push(d); continue; }
-    const key = `${b.sig}|${b.first}`;
-    const t = b.createdAt?.toMillis?.() || 0;
-    const prev = lastSeen.get(key);
-    if (prev !== undefined && t - prev <= gapSeconds * 1000) {
-      suspects.push({doc: d, gap: Math.round((t - prev) / 1000)});
-    } else {
-      kept.push(d);
-    }
-    lastSeen.set(key, t);
-  }
-  return {kept, suspects};
-}
-
-function renderSuspects(suspects, match) {
-  tabSuspectsEl.textContent = `Votes suspects (${suspects.length})`;
-  if (!suspects.length) {
-    suspectsEl.innerHTML = '<p class="suspect-empty">Aucun vote suspect avec ce réglage.</p>';
-    return;
-  }
-  const name = (key) => {
-    const side = key.slice(0, 1), code = key.slice(2);
-    const team = meta.teams[side === 'a' ? match.teamA : match.teamB];
-    return `<span class="team-tag" style="background:${team?.couleur || '#888'}"></span>${displayName(code)}`;
-  };
-  suspectsEl.innerHTML = `
-    <table>
-      <thead><tr><th>Heure</th><th>Écart</th><th>Appareil</th><th>1<sup>re</sup></th><th>2<sup>e</sup></th><th>3<sup>e</sup></th><th>E-mail</th></tr></thead>
-      <tbody>${suspects.map(({doc, gap}) => {
-        const b = doc.data();
-        const t = b.createdAt?.toDate?.();
-        return `<tr>
-          <td class="time">${t ? fmtTimeSec(t) : '?'}</td>
-          <td class="num">+${gap} s</td>
-          <td class="agent" title="${b.sig || ''}">${b.agent || '<span class="hint">inconnu</span>'}</td>
-          <td>${name(b.first)}</td><td>${name(b.second)}</td><td>${name(b.third)}</td>
-          <td>${b.email || '<span class="hint">—</span>'}</td>
-        </tr>`;
-      }).join('')}</tbody>
-    </table>`;
-}
 
 async function loadMatches() {
   const snap = await getDocs(query(collection(db, 'matches'), orderBy('updatedAt', 'desc'), limit(30)));
   matches = snap.docs.map(d => ({id: d.id, ...d.data()}));
   matchEl.innerHTML = matches.map(m => `<option value="${m.id}">${m.id}</option>`).join('');
-  matchEl.hidden = refreshEl.hidden = windowEl.hidden = tabsEl.hidden = !matches.length;
+  matchEl.hidden = refreshEl.hidden = windowEl.hidden = !matches.length;
   if (!matches.length) statusEl.textContent = 'Aucun vote enregistré pour le moment.';
   else { resetWindow(matchEl.value); await tally(); }
 }
@@ -137,8 +79,7 @@ async function tally() {
   };
   const inTime = snap.docs.filter(inWindow);
   const ignored = snap.size - inTime.length;
-  const {kept: ballots, suspects} = splitSuspects(inTime, SUSPECT_GAP_SECONDS);
-  renderSuspects(suspects, match);
+  const ballots = inTime;
   statusEl.textContent = '';
   statusEl.classList.remove('error');
   const scores = new Map();
@@ -165,7 +106,6 @@ async function tally() {
   const n = ballots.length;
   countEl.textContent = `${n} vote${n > 1 ? 's' : ''} capturé${n > 1 ? 's' : ''} sur ${snap.size} reçu${snap.size > 1 ? 's' : ''}`
     + (start || end ? ` (créneau ${start ? fmtDateTime(start) : '…'} – ${end ? fmtDateTime(end) : '…'})` : '')
-    + (suspects.length ? ` · ${suspects.length} suspect${suspects.length > 1 ? 's' : ''} écarté${suspects.length > 1 ? 's' : ''}` : '')
     + ` · ${emails.length} adresse${emails.length > 1 ? 's' : ''}`;
   if (!snap.size) {
     statusEl.textContent = 'Aucun vote reçu pour ce match.';
@@ -209,8 +149,7 @@ signoutEl.addEventListener('click', async () => {
   // Retour à l'état initial : plus de match, plus de tableau, plus d'adresses en mémoire.
   matches = []; emails = [];
   matchEl.innerHTML = ''; tableEl.innerHTML = ''; countEl.textContent = ''; drawResultEl.textContent = '';
-  matchEl.hidden = refreshEl.hidden = windowEl.hidden = tabsEl.hidden = newsletterEl.hidden = drawEl.hidden = true;
-  suspectsEl.innerHTML = '';
+  matchEl.hidden = refreshEl.hidden = windowEl.hidden = newsletterEl.hidden = drawEl.hidden = true;
   newsletterListEl.value = '';
   statusEl.textContent = 'Déconnecté.';
   statusEl.classList.remove('error');
@@ -218,13 +157,6 @@ signoutEl.addEventListener('click', async () => {
 matchEl.addEventListener('change', () => { resetWindow(matchEl.value); tally().catch(showError); });
 fromEl.addEventListener('change', () => tally().catch(showError));
 toEl.addEventListener('change', () => tally().catch(showError));
-tabsEl.addEventListener('click', (e) => {
-  const tab = e.target.closest('.tab');
-  if (!tab) return;
-  tabsEl.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
-  tableEl.hidden = tab.dataset.tab !== 'table';
-  suspectsEl.hidden = tab.dataset.tab !== 'suspects';
-});
 copyNewsletterEl.addEventListener('click', async () => {
   newsletterListEl.select();
   await navigator.clipboard.writeText(newsletterListEl.value);

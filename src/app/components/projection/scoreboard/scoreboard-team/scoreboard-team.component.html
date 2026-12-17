@@ -33,7 +33,7 @@
 
 <ng-template #teamImg>
   <div class="team-img-wrapper">
-    <!-- Recréé à chaque point marqué (clé celebrationKey) pour rejouer la célébration de la mascotte,
+    <!-- Recréé à chaque point marqué par l'équipe (clé celebrationKey) pour rejouer la célébration de la mascotte,
          animée par elle-même (team-mascot/*-puppet) ; les équipes sans marionnette font un bond -->
     @for (k of [celebrationKey()]; track k) {
       <div class="mascot-stage" [class.celebrate]="k > 0" [attr.data-fx]="fxTheme()">
